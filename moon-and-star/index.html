@@ -21,6 +21,16 @@ h1{font-size:30px;margin:18px 0 8px;letter-spacing:2px}
 .sec h2{font-size:20px;margin:26px 0 14px;color:#ffd9e8}
 .card{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:16px 18px;margin:12px 0;line-height:1.7}
 .card .d{color:#ffe9a8;font-size:14px}
+.heart{position:fixed;pointer-events:none;animation:rise 1.6s ease-out forwards;z-index:9}
+@keyframes rise{to{transform:translateY(-130px) scale(1.5) rotate(20deg);opacity:0}}
+.shoot{position:fixed;width:90px;height:2px;background:linear-gradient(90deg,#fff,transparent);transform:rotate(-32deg);animation:shoot 1.1s ease-out forwards;pointer-events:none;z-index:1}
+@keyframes shoot{to{transform:rotate(-32deg) translateX(-260px);opacity:0}}
+.envelope{font-size:76px;cursor:pointer;animation:float 3s ease-in-out infinite;display:inline-block}
+#letter{display:none;background:linear-gradient(180deg,#fff8ec,#ffeef4);color:#7a3b4f;border-radius:16px;padding:22px;line-height:2;text-align:left;box-shadow:0 10px 34px rgba(0,0,0,.35)}
+#sweet{min-height:64px;font-size:18px;line-height:1.8;color:#ffd9e8;padding:8px}
+input.wish{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font-size:16px}
+input.wish::placeholder{color:#b9c4f2}
+.center{text-align:center}
 .foot{text-align:center;color:#9fb0e8;padding:26px;font-size:14px}
 .btn{display:inline-block;margin-top:20px;padding:12px 26px;border-radius:99px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font-size:16px;cursor:pointer}
 .btn:active{transform:scale(.97)}
@@ -45,6 +55,17 @@ h1{font-size:30px;margin:18px 0 8px;letter-spacing:2px}
 <div class="card"><div class="d">2026年11月22日</div>在一起 100 天 💯</div>
 <div class="card"><div class="d">2027年3月2日</div>在一起 200 天，敬请期待 ✨</div>
 </div>
+<div class="sec center"><h2>给你的一封信 💌</h2>
+<div class="envelope" id="env">💌</div>
+<div class="quote">点开信封</div>
+<div id="letter">赵雪蕊：<br>2026年8月14日凌晨，我说「身先士卒、男士优先、绅士风度」，然后说出了那句「赵雪蕊，我喜欢你」。<br>你回我：「黄锦瑞，我也喜欢你。」<br>从那天起，月亮就只守护一颗星星了。<br>以后的每个落日，我都想身边有你。<br><span style="float:right">—— 黄锦瑞</span><div style="clear:both"></div></div></div>
+<div class="sec center"><h2>抽一句情话 🌸</h2>
+<div id="sweet">点下面的按钮，抽一句送给你的话</div>
+<button class="btn" id="sweetBtn">抽一句</button></div>
+<div class="sec center"><h2>对流星许个愿 🌠</h2>
+<input class="wish" id="wishInput" placeholder="写下你的愿望，比如：200天一起去看雪">
+<button class="btn" id="wishBtn">许愿</button>
+<div class="quote" id="wishOut"></div></div>
 <div class="sec"><h2>小游戏：接住星星 ✨</h2>
 <div id="score">点开始，左右滑动月亮接星星和爱心，躲开乌云</div>
 <div id="game"><div id="basket">🌙</div></div>
@@ -92,4 +113,22 @@ function end(){running=false;clearInterval(spawnT);cancelAnimationFrame(raf);dro
  document.getElementById('startBtn').textContent='再玩一次';}
 document.getElementById('startBtn').onclick=function(){if(running)return;score=0;lives=3;running=true;drops.forEach(o=>o.el.remove());drops=[];
  scoreEl.textContent='分数 0 · 生命 ❤❤❤';this.textContent='游戏中…';spawnT=setInterval(spawn,750);spawn();loop();};
+
+// tap hearts
+document.addEventListener('click',e=>{for(let i=0;i<6;i++){const s=document.createElement('div');s.className='heart';s.textContent=['💗','💖','✨','💕'][i%4];s.style.left=(e.clientX+(Math.random()*70-35))+'px';s.style.top=e.clientY+'px';s.style.fontSize=(16+Math.random()*18)+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),1700);}});
+// shooting stars
+setInterval(()=>{if(Math.random()<.55){const s=document.createElement('div');s.className='shoot';s.style.left=(45+Math.random()*55)+'vw';s.style.top=(Math.random()*32)+'vh';document.body.appendChild(s);setTimeout(()=>s.remove(),1200);}},3800);
+// letter
+document.getElementById('env').onclick=function(){const l=document.getElementById('letter');const open=l.style.display==='block';l.style.display=open?'none':'block';this.textContent=open?'💌':'💖';};
+// sweet words
+const sweets=['世界变化不停，人潮川流不息，我只想每个落日，身边都有你。','月亮只守护一颗星星，我只守护你。','眼泪是否比雪花轻？有你在，冬天都是暖的。','从8月14日那天起，我的星星就有了名字，叫赵雪蕊。','一起听歌100小时不算什么，我想和你听一辈子。','你是我所有浪漫的源头。','200天、1000天、很多很多年，都要和你一起数。','星星很多，但我只看你这一颗。'];
+let lastSweet=-1;
+document.getElementById('sweetBtn').onclick=function(){let i;do{i=Math.floor(Math.random()*sweets.length)}while(i===lastSweet);lastSweet=i;document.getElementById('sweet').textContent=sweets[i];};
+// wish
+document.getElementById('wishBtn').onclick=function(){const v=document.getElementById('wishInput').value.trim();const out=document.getElementById('wishOut');
+ if(!v){out.textContent='先写下愿望再许愿哦';return;}
+ localStorage.setItem('moonWish',v);
+ for(let i=0;i<3;i++)setTimeout(()=>{const s=document.createElement('div');s.className='shoot';s.style.left=(55+Math.random()*40)+'vw';s.style.top=(8+Math.random()*20)+'vh';document.body.appendChild(s);setTimeout(()=>s.remove(),1200);},i*350);
+ out.textContent='🌠 流星听见了：「'+v+'」一定会实现的。';};
+const savedWish=localStorage.getItem('moonWish');if(savedWish)document.getElementById('wishOut').textContent='你上次许的愿：「'+savedWish+'」🌠';
 </script></body></html>
