@@ -22,6 +22,12 @@ h1{font-size:30px;margin:18px 0 8px;letter-spacing:2px}
 .card{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:16px 18px;margin:12px 0;line-height:1.7}
 .card .d{color:#ffe9a8;font-size:14px}
 .foot{text-align:center;color:#9fb0e8;padding:26px;font-size:14px}
+.btn{display:inline-block;margin-top:20px;padding:12px 26px;border-radius:99px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font-size:16px;cursor:pointer}
+.btn:active{transform:scale(.97)}
+#game{position:relative;height:340px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);border-radius:18px;overflow:hidden;touch-action:none}
+#basket{position:absolute;bottom:8px;font-size:44px;transform:translateX(-50%);left:50%}
+.drop{position:absolute;font-size:26px;transform:translateX(-50%)}
+#score{text-align:center;font-size:16px;margin:10px 0;color:#ffe9a8}
 </style></head><body>
 <div class="hero">
 <div class="moon">🌙</div>
@@ -30,6 +36,7 @@ h1{font-size:30px;margin:18px 0 8px;letter-spacing:2px}
 <div class="quote">原来月亮也可以只守护一个星星</div>
 <div class="days">我们在一起<br><b id="days">-</b> 天</div>
 <div class="quote" id="next"></div>
+<a class="btn" style="text-decoration:none" href="https://y.qq.com/n/ryqq_v2/songDetail/002IVyIU4093Xr" target="_blank">🎵 鹿晗《致爱》</a> <button class="btn" id="musicBtn">🎹 轻音乐</button>
 </div>
 <div class="sec">
 <h2>我们的日子</h2>
@@ -38,6 +45,10 @@ h1{font-size:30px;margin:18px 0 8px;letter-spacing:2px}
 <div class="card"><div class="d">2026年11月22日</div>在一起 100 天 💯</div>
 <div class="card"><div class="d">2027年3月2日</div>在一起 200 天，敬请期待 ✨</div>
 </div>
+<div class="sec"><h2>小游戏：接住星星 ✨</h2>
+<div id="score">点开始，左右滑动月亮接星星和爱心，躲开乌云</div>
+<div id="game"><div id="basket">🌙</div></div>
+<div style="text-align:center"><button class="btn" id="startBtn">开始游戏</button></div></div>
 <div class="foot">从 2026.08.14 开始，未完待续…</div>
 <script>
 for(let i=0;i<90;i++){let s=document.createElement('div');s.className='star';let z=Math.random()*2.4+.6;s.style.width=s.style.height=z+'px';s.style.left=Math.random()*100+'vw';s.style.top=Math.random()*100+'vh';s.style.animationDelay=(Math.random()*2)+'s';document.body.appendChild(s);}
@@ -46,4 +57,34 @@ const start=new Date(2026,7,14);const now=new Date();const today=new Date(now.ge
 const days=Math.round((today-start)/864e5)+1;document.getElementById('days').textContent=days;
 const milestones=[[150,'150天'],[200,'200天'],[365,'一周年'],[520,'520天'],[1000,'1000天']];
 for(const [n,label] of milestones){if(days<n){const d=new Date(start.getTime()+(n-1)*864e5);document.getElementById('next').textContent='距离'+label+'还有 '+(n-days)+' 天（'+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日）';break;}}
+
+// music: gentle generated piano melody
+let audioCtx=null,musicTimer=null,playing=false;
+const notes=[523.25,587.33,659.25,783.99,659.25,587.33,523.25,440,523.25,659.25,783.99,880,783.99,659.25,587.33,523.25];
+let ni=0;
+function playNote(f){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.18,audioCtx.currentTime+.04);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.9);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+1);}
+document.getElementById('musicBtn').onclick=function(){
+ if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+ if(playing){clearInterval(musicTimer);playing=false;this.textContent='🎹 轻音乐';}
+ else{playing=true;this.textContent='⏸ 暂停音乐';playNote(notes[ni++%notes.length]);musicTimer=setInterval(()=>playNote(notes[ni++%notes.length]),620);}
+};
+// game
+const game=document.getElementById('game'),basket=document.getElementById('basket'),scoreEl=document.getElementById('score');
+let bx=50,score=0,lives=3,running=false,drops=[],spawnT=null,raf=null;
+function move(e){const r=game.getBoundingClientRect();const x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;bx=Math.max(6,Math.min(94,x/r.width*100));basket.style.left=bx+'%';}
+game.addEventListener('touchmove',e=>{e.preventDefault();move(e);},{passive:false});
+game.addEventListener('mousemove',move);
+function spawn(){const d=document.createElement('div');d.className='drop';const bad=Math.random()<.22;d.textContent=bad?'☁️':(Math.random()<.5?'⭐':'💗');d.dataset.bad=bad?'1':'';d.style.left=(6+Math.random()*88)+'%';d.style.top='-34px';game.appendChild(d);drops.push({el:d,y:-34,v:1.6+Math.random()*1.8+score*.03});}
+function loop(){const H=game.clientHeight,W=game.clientWidth;
+ drops=drops.filter(o=>{o.y+=o.v;o.el.style.top=o.y+'px';
+  if(o.y>H-64){const dx=Math.abs(parseFloat(o.el.style.left)-bx);
+   if(dx<11){if(o.el.dataset.bad){lives--;scoreEl.textContent='碰到乌云啦 💨 分数 '+score+' · 生命 '+'❤'.repeat(Math.max(0,lives));if(lives<=0)end();}else{score++;scoreEl.textContent='分数 '+score+' · 生命 '+'❤'.repeat(lives)+(score>0&&score%10===0?' · 太棒了！':'');}}
+   o.el.remove();return false;}
+  return true;});
+ if(running)raf=requestAnimationFrame(loop);}
+function end(){running=false;clearInterval(spawnT);cancelAnimationFrame(raf);drops.forEach(o=>o.el.remove());drops=[];
+ scoreEl.textContent='游戏结束！你接住了 '+score+' 颗星星和爱心 '+(score>=20?'🌙 月亮说你超厉害':score>=10?'✨ 很不错哦':'💗 再试一次吧');
+ document.getElementById('startBtn').textContent='再玩一次';}
+document.getElementById('startBtn').onclick=function(){if(running)return;score=0;lives=3;running=true;drops.forEach(o=>o.el.remove());drops=[];
+ scoreEl.textContent='分数 0 · 生命 ❤❤❤';this.textContent='游戏中…';spawnT=setInterval(spawn,750);spawn();loop();};
 </script></body></html>
