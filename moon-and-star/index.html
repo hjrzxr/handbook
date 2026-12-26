@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>月亮只守护一颗星星</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#0b1026,#1b2450 55%,#2c3a75);color:#fff;min-height:100vh;overflow-x:hidden}
+.star{position:fixed;background:#fff;border-radius:50%;animation:tw 2.4s infinite alternate}
+@keyframes tw{from{opacity:.25}to{opacity:1}}
+.snow{position:fixed;top:-10px;color:#fff;opacity:.85;animation:fall linear infinite;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.hero{min-height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;position:relative}
+.moon{font-size:84px;filter:drop-shadow(0 0 28px #ffe9a8);animation:float 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+h1{font-size:30px;margin:18px 0 8px;letter-spacing:2px}
+.names{font-size:20px;color:#ffd9e8}
+.quote{margin-top:14px;color:#cfd8ff;font-size:16px}
+.days{margin-top:26px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:18px 34px;backdrop-filter:blur(6px)}
+.days b{font-size:52px;color:#ffe9a8}
+.sec{max-width:640px;margin:0 auto;padding:10px 22px 40px}
+.sec h2{font-size:20px;margin:26px 0 14px;color:#ffd9e8}
+.card{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:16px 18px;margin:12px 0;line-height:1.7}
+.card .d{color:#ffe9a8;font-size:14px}
+.foot{text-align:center;color:#9fb0e8;padding:26px;font-size:14px}
+</style></head><body>
+<div class="hero">
+<div class="moon">🌙</div>
+<h1>月亮只守护一颗星星</h1>
+<div class="names">黄锦瑞 ❤ 赵雪蕊</div>
+<div class="quote">原来月亮也可以只守护一个星星</div>
+<div class="days">我们在一起<br><b id="days">-</b> 天</div>
+<div class="quote" id="next"></div>
+</div>
+<div class="sec">
+<h2>我们的日子</h2>
+<div class="card"><div class="d">2026年7月25日</div>一起听歌 100 小时勋章 🎧</div>
+<div class="card"><div class="d">2026年8月14日</div>确定关系的那一天。赵雪蕊，我喜欢你。黄锦瑞，我也喜欢你。</div>
+<div class="card"><div class="d">2026年11月22日</div>在一起 100 天 💯</div>
+<div class="card"><div class="d">2027年3月2日</div>在一起 200 天，敬请期待 ✨</div>
+</div>
+<div class="foot">从 2026.08.14 开始，未完待续…</div>
+<script>
+for(let i=0;i<90;i++){let s=document.createElement('div');s.className='star';let z=Math.random()*2.4+.6;s.style.width=s.style.height=z+'px';s.style.left=Math.random()*100+'vw';s.style.top=Math.random()*100+'vh';s.style.animationDelay=(Math.random()*2)+'s';document.body.appendChild(s);}
+for(let i=0;i<36;i++){let s=document.createElement('div');s.className='snow';s.textContent='❄';s.style.left=Math.random()*100+'vw';s.style.fontSize=(10+Math.random()*14)+'px';s.style.animationDuration=(7+Math.random()*8)+'s';s.style.animationDelay=(-Math.random()*10)+'s';document.body.appendChild(s);}
+const start=new Date(2026,7,14);const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const days=Math.round((today-start)/864e5)+1;document.getElementById('days').textContent=days;
+const milestones=[[150,'150天'],[200,'200天'],[365,'一周年'],[520,'520天'],[1000,'1000天']];
+for(const [n,label] of milestones){if(days<n){const d=new Date(start.getTime()+(n-1)*864e5);document.getElementById('next').textContent='距离'+label+'还有 '+(n-days)+' 天（'+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日）';break;}}
+</script></body></html>
