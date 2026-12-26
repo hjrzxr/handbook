@@ -36,7 +36,7 @@ h1{font-size:30px;margin:18px 0 8px;letter-spacing:2px}
 <div class="quote">原来月亮也可以只守护一个星星</div>
 <div class="days">我们在一起<br><b id="days">-</b> 天</div>
 <div class="quote" id="next"></div>
-<a class="btn" style="text-decoration:none" href="https://y.qq.com/n/ryqq_v2/songDetail/002IVyIU4093Xr" target="_blank">🎵 鹿晗《致爱》</a> <button class="btn" id="musicBtn">🎹 轻音乐</button>
+<a class="btn" style="text-decoration:none" href="https://y.qq.com/n/ryqq_v2/songDetail/002IVyIU4093Xr" target="_blank">🎵 鹿晗《致爱》</a> <button class="btn" id="musicBtn">🎹 纯音乐</button>
 </div>
 <div class="sec">
 <h2>我们的日子</h2>
@@ -58,15 +58,20 @@ const days=Math.round((today-start)/864e5)+1;document.getElementById('days').tex
 const milestones=[[150,'150天'],[200,'200天'],[365,'一周年'],[520,'520天'],[1000,'1000天']];
 for(const [n,label] of milestones){if(days<n){const d=new Date(start.getTime()+(n-1)*864e5);document.getElementById('next').textContent='距离'+label+'还有 '+(n-days)+' 天（'+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日）';break;}}
 
-// music: gentle generated piano melody
-let audioCtx=null,musicTimer=null,playing=false;
-const notes=[523.25,587.33,659.25,783.99,659.25,587.33,523.25,440,523.25,659.25,783.99,880,783.99,659.25,587.33,523.25];
-let ni=0;
-function playNote(f){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.18,audioCtx.currentTime+.04);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.9);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+1);}
+// music: gentle generated piano piece (original arpeggio)
+let audioCtx=null,musicTimer=null,playing=false,step=0;
+const chords=[[261.63,329.63,392,523.25],[220,261.63,329.63,440],[174.61,220,261.63,349.23],[196,246.94,293.66,392]];
+function tone(f,t,dur,vol){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+dur+.1);}
+function playStep(){const t=audioCtx.currentTime,ch=chords[Math.floor(step/8)%4],i=step%8;
+ if(i===0)tone(ch[0]/2,t,2.6,.16);
+ tone(ch[[0,1,2,3,2,1,2,3][i]],t,1.4,.15);
+ if(i===4)tone(ch[3]*2,t,1.8,.05);
+ step++;}
 document.getElementById('musicBtn').onclick=function(){
  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
- if(playing){clearInterval(musicTimer);playing=false;this.textContent='🎹 轻音乐';}
- else{playing=true;this.textContent='⏸ 暂停音乐';playNote(notes[ni++%notes.length]);musicTimer=setInterval(()=>playNote(notes[ni++%notes.length]),620);}
+ if(audioCtx.state==='suspended')audioCtx.resume();
+ if(playing){clearInterval(musicTimer);playing=false;this.textContent='🎹 纯音乐';}
+ else{playing=true;this.textContent='⏸ 暂停音乐';playStep();musicTimer=setInterval(playStep,430);}
 };
 // game
 const game=document.getElementById('game'),basket=document.getElementById('basket'),scoreEl=document.getElementById('score');
