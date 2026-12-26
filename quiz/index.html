@@ -24,6 +24,8 @@ h1{font-size:24px;text-align:center;margin:10px 0 4px}
 .btn.primary{background:#ffd166;color:#3a2b00;border-color:#ffd166;font-weight:700}
 select{flex:1;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:#24306b;color:#fff;font-size:15px;min-width:140px}
 .wronglist{color:#ffb3b3;font-size:14px;margin-top:12px;line-height:1.7}
+.wrongbtn{display:block;width:100%;text-align:left;padding:12px 14px;margin:8px 0;border:1px solid rgba(239,68,68,.55);border-radius:14px;background:rgba(239,68,68,.14);color:#fff;font-size:15px;line-height:1.55;cursor:pointer}
+.wrongbtn b{color:#ffd166}
 </style></head><body><div class="wrap">
 <h1>📚 计算机基础300题小问答</h1>
 <div class="sub">试卷1946–1965 · 点选项立刻判对错 · 进度自动保存</div>
@@ -46,13 +48,15 @@ h+=`<button class="${cls}" ${S.picked?'disabled':''} onclick="pick('${letter}')"
 h+=`<div class="fb">${S.picked?(S.picked===q[5]?'答对啦 ✓':'答错了，正确答案是 '+q[5]):'选一个答案吧'}</div>`;
 h+=`<div class="row"><button class="btn" onclick="prev()">上一题</button><button class="btn primary" onclick="next()">下一题</button><button class="btn" onclick="toggleMode()">${S.mode==='rand'?'顺序刷题':'随机抽题'}</button></div>`;
 h+=`<div class="row"><select onchange="setBatch(this.value)"><option value="0">全部300题</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${S.batch===i+1?'selected':''}>第${i+1}批（${i*25+1}-${i*25+25}题）</option>`).join('')}</select><button class="btn" onclick="reset()">重新开始</button></div>`;
-if(S.wrong.length)h+=`<div class="wronglist">错题题号：${S.wrong.join('、')}</div>`;
+if(S.wrong.length){h+=`<div class="wronglist">❌ 错题入口（点开直接看）：</div>`;
+S.wrong.forEach(id=>{const wq=QS.find(x=>x[0]===id);h+=`<button class="wrongbtn" onclick="goWrong(${id})"><b>第${id}题</b> [${wq[1]}-${wq[2]}] ${esc(wq[3])}<br>正确答案：${wq[5]}</button>`;});}
 document.getElementById('app').innerHTML=h;}
 function pick(letter){if(S.picked)return;const q=cur();S.picked=letter;S.total++;if(letter===q[5])S.right++;else if(!S.wrong.includes(q[0]))S.wrong.push(q[0]);save();}
 function next(){S.pos++;S.picked=null;save();}
 function prev(){S.pos=Math.max(0,S.pos-1);S.picked=null;save();}
 function toggleMode(){if(S.mode==='rand'){S.mode='seq';S.order=null;}else{S.mode='rand';S.order=pool().map(q=>q[0]).sort(()=>Math.random()-.5);}S.pos=0;S.picked=null;save();}
 function setBatch(v){S.batch=parseInt(v);S.pos=0;S.picked=null;if(S.mode==='rand')S.order=pool().map(q=>q[0]).sort(()=>Math.random()-.5);save();}
+function goWrong(id){S.mode='seq';S.batch=0;S.order=null;S.pos=id-1;S.picked=null;save();window.scrollTo({top:0,behavior:'smooth'});}
 function reset(){if(!confirm('确定重新开始？进度和错题会清空'))return;S={mode:'seq',batch:0,order:null,pos:0,right:0,total:0,picked:null,wrong:[]};save();}
 render();
 </script></body></html>
